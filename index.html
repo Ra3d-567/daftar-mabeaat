@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>دفتر المبيعات — ارفع شيت مبيعاتك واعرف كسبت كام</title>
+<meta name="description" content="ارفع شيت الإكسل أو CSV بتاع محلك، واعرف إجمالي مبيعاتك وربحك وهامشك وأحسن يوم وأكتر منتج بيتباع — بالعربي وعلى جهازك." />
+<meta name="theme-color" content="#0e1512" />
+<meta property="og:title" content="دفتر المبيعات — ارفع شيت مبيعاتك واعرف كسبت كام" />
+<meta property="og:description" content="شيت الإكسل بتاعك بيقولك مبيعاتك وربحك وهامشك وأكتر منتج بيتباع، بالعربي، في ثواني." />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="ar_EG" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e7c66'/%3E%3Cpath d='M9 21V11h6.5a4 4 0 0 1 0 8H12' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+<style>
+  :root{
+    --ink:#0e1512;
+    --ink-soft:#3d4a45;
+    --muted:#6b7a74;
+    --line:#e2e8e5;
+    --bg:#ffffff;
+    --bg-soft:#f6f9f7;
+    --accent:#0e7c66;
+    --accent-dark:#0a5c4c;
+    --accent-tint:#e8f4f0;
+    --radius:18px;
+    --wrap:1080px;
+    --font: system-ui, -apple-system, "SF Arabic", "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth; -webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:var(--font);
+    color:var(--ink);
+    background:var(--bg);
+    line-height:1.75;
+    font-size:17px;
+    text-align:right;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,p,ul,figure,blockquote{margin:0}
+  ul{padding:0;list-style:none}
+  a{color:inherit}
+  img,svg{max-width:100%}
+  .wrap{width:100%;max-width:var(--wrap);margin-inline:auto;padding-inline:20px}
+  .num{font-variant-numeric:tabular-nums; direction:ltr; unicode-bidi:isolate; display:inline-block}
+
+  /* ---------- header ---------- */
+  .site-head{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .site-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.02rem;letter-spacing:-.01em;text-decoration:none}
+  .brand-mark{width:30px;height:30px;border-radius:9px;background:var(--accent);display:grid;place-items:center;flex:none}
+  .brand-mark svg{width:18px;height:18px;display:block}
+  .head-cta{font-size:.9rem;font-weight:700;color:var(--accent-dark);text-decoration:none;border:1px solid var(--line);padding:8px 14px;border-radius:999px;white-space:nowrap}
+  .head-cta:hover{background:var(--accent-tint);border-color:#cfe6df}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;overflow:hidden;padding:44px 0 40px;background:
+      radial-gradient(1100px 420px at 85% -12%, #e9f5f1 0%, rgba(233,245,241,0) 62%),
+      radial-gradient(700px 320px at 6% 0%, #f2f8f6 0%, rgba(242,248,246,0) 60%),
+      var(--bg);}
+  .hero h1{font-size:clamp(1.95rem, 6.4vw, 3.5rem);line-height:1.28;font-weight:800;letter-spacing:-.02em;max-width:20ch;text-wrap:balance}
+  .hero .lead{margin-top:18px;font-size:clamp(1rem,2.4vw,1.19rem);color:var(--ink-soft);max-width:52ch}
+  .hero .audience{color:var(--ink);font-weight:700}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:26px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-family:inherit;font-size:1.02rem;font-weight:800;
+    text-decoration:none;border-radius:999px;padding:15px 26px;border:1px solid transparent;cursor:pointer;transition:transform .12s ease, background .15s ease}
+  .btn-primary{background:var(--accent);color:#fff;box-shadow:0 10px 24px -12px rgba(14,124,102,.75)}
+  .btn-primary:hover{background:var(--accent-dark);transform:translateY(-1px)}
+  .btn-ghost{background:transparent;color:var(--ink);border-color:var(--line);font-weight:700}
+  .btn-ghost:hover{background:var(--bg-soft)}
+  .hero-note{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.9rem;color:var(--muted)}
+  .hero-note span{display:inline-flex;align-items:center;gap:7px}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
+
+  /* hero diagram (desktop only, labels only, no figures) */
+  .hero-art{display:none}
+  .art-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 20px 45px -34px rgba(14,21,18,.5)}
+  .art-head{font-size:.78rem;font-weight:800;color:var(--muted);letter-spacing:.02em}
+  .art-sheet .art-lines{margin-top:12px;display:grid;gap:8px}
+  .art-line{height:9px;border-radius:5px;background:#eef3f1}
+  .art-line:nth-child(1){width:88%}
+  .art-line:nth-child(2){width:70%;background:#e6eeeb}
+  .art-line:nth-child(3){width:80%}
+  .art-line:nth-child(4){width:56%;background:#e6eeeb}
+  .art-arrow{display:grid;place-items:center;padding:8px 0;color:var(--accent)}
+  .art-arrow svg{width:22px;height:22px}
+  .art-out{border-color:#cfe6df;background:linear-gradient(180deg,#f4fbf9,#fff)}
+  .art-out ul{margin-top:10px;display:grid;gap:8px}
+  .art-out li{display:flex;align-items:center;gap:9px;font-size:.92rem;font-weight:700;color:var(--ink)}
+  .art-out li i{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}
+
+  /* ---------- sections ---------- */
+  section{padding:52px 0}
+  .sec-title{font-size:clamp(1.35rem,4vw,2rem);line-height:1.35;font-weight:800;letter-spacing:-.015em;max-width:24ch;text-wrap:balance}
+  .sec-sub{margin-top:12px;color:var(--ink-soft);max-width:56ch}
+
+  /* ---------- problem ---------- */
+  .problem{background:var(--bg-soft);border-block:1px solid var(--line)}
+  .quotes{display:grid;gap:14px;margin-top:28px}
+  .quote{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .quote q{display:block;font-size:1.12rem;font-weight:800;line-height:1.5;quotes:"«" "»"}
+  .quote p{margin-top:8px;color:var(--muted);font-size:.96rem}
+  .problem .closing{margin-top:24px;color:var(--ink-soft);max-width:60ch}
+
+  /* ---------- steps ---------- */
+  .steps{display:grid;gap:16px;margin-top:30px;counter-reset:step}
+  .step{position:relative;border:1px solid var(--line);border-radius:var(--radius);padding:24px 22px;background:#fff}
+  .step-no{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--accent-tint);color:var(--accent-dark);
+    font-weight:800;font-size:.98rem;margin-bottom:14px}
+  .step h3{font-size:1.1rem;font-weight:800}
+  .step p{margin-top:7px;color:var(--ink-soft);font-size:.97rem}
+
+  /* ---------- proof ---------- */
+  .proof{background:var(--ink);color:#fff;padding:56px 0}
+  .proof .eyebrow{display:inline-block;font-size:.82rem;font-weight:700;color:#9fd9c9;background:rgba(159,217,201,.1);
+    border:1px solid rgba(159,217,201,.28);padding:6px 13px;border-radius:999px}
+  .proof h2{color:#fff;margin-top:16px}
+  .proof .sec-sub{color:#b9c7c2}
+  .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:28px}
+  .stat{background:#151f1b;border:1px solid #23302b;border-radius:16px;padding:18px 16px}
+  .stat-label{font-size:.85rem;color:#93a5a0;font-weight:600}
+  .stat-value{margin-top:6px;font-size:clamp(1.55rem,5.4vw,2.35rem);font-weight:800;letter-spacing:-.02em;color:#fff;line-height:1.15}
+  .stat-value .unit{font-size:.5em;font-weight:700;color:#9fd9c9;margin-inline-start:5px;letter-spacing:0}
+  .stat-foot{margin-top:4px;font-size:.8rem;color:#7f918c}
+  .proof-grid{display:grid;gap:14px;margin-top:14px}
+  .panel{background:#151f1b;border:1px solid #23302b;border-radius:16px;padding:20px 18px}
+  .panel h3{font-size:.95rem;font-weight:700;color:#cfdcd7}
+  .top-list{margin-top:12px;display:grid;gap:2px}
+  .top-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #1f2b26}
+  .top-row:last-child{border-bottom:0}
+  .rank{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:.82rem;font-weight:800;
+    background:#1d2b26;color:#9fd9c9;flex:none}
+  .top-row .pname{font-weight:700;font-size:.98rem;color:#fff}
+  .return{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .return p{color:#b9c7c2;font-size:.95rem;max-width:32ch}
+  .proof-foot{margin-top:20px;font-size:.85rem;color:#839591;max-width:60ch}
+  .proof .btn{margin-top:22px}
+
+  /* ---------- plans ---------- */
+  .plans-grid{display:grid;gap:16px;margin-top:30px}
+  .plan{border:1px solid var(--line);border-radius:20px;padding:24px 22px;background:#fff;display:flex;flex-direction:column}
+  .plan--pro{border:2px solid var(--accent);background:linear-gradient(180deg,#f3fbf8 0%, #fff 42%);box-shadow:0 18px 40px -30px rgba(14,124,102,.9)}
+  .plan-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .plan h3{font-size:1.18rem;font-weight:800}
+  .tag{font-size:.74rem;font-weight:800;color:var(--accent-dark);background:var(--accent-tint);border-radius:999px;padding:4px 10px;white-space:nowrap}
+  .plan .plan-sub{margin-top:8px;color:var(--muted);font-size:.94rem;min-height:2.6em}
+  .plan ul{margin-top:16px;display:grid;gap:11px;flex:1}
+  .plan li{display:flex;gap:10px;align-items:flex-start;font-size:.98rem;color:var(--ink-soft)}
+  .tick{flex:none;width:19px;height:19px;margin-top:4px;border-radius:50%;background:var(--accent-tint);display:grid;place-items:center}
+  .tick svg{width:11px;height:11px;display:block}
+  /* price slot: he drops the number in here. Keep the class names; replace the inner text of .price-value. */
+  .price-slot{margin-top:20px;border:1.5px dashed #c3d3cd;border-radius:14px;padding:12px 16px;display:flex;align-items:baseline;gap:10px;background:#fbfdfc}
+  .price-slot .price-label{font-size:.82rem;color:var(--muted);font-weight:700}
+  .price-slot .price-value{font-size:1.05rem;font-weight:800;color:#b7c6c1;letter-spacing:.04em}
+  .plan .btn{width:100%;margin-top:18px}
+  .plan-note{margin-top:12px;font-size:.82rem;color:var(--muted);text-align:center}
+
+  /* ---------- pay ---------- */
+  .pay{background:var(--bg-soft);border-block:1px solid var(--line)}
+  .pay-grid{display:grid;gap:14px;margin-top:28px}
+  .pay-step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+  .pay-step .n{font-size:.8rem;font-weight:800;color:var(--accent-dark);letter-spacing:.06em}
+  .pay-step h3{margin-top:6px;font-size:1.02rem;font-weight:800}
+  .pay-step p{margin-top:6px;color:var(--ink-soft);font-size:.95rem}
+  .pay .fine{margin-top:20px;color:var(--muted);font-size:.9rem;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .pay .fine span{display:inline-flex;align-items:center;gap:7px}
+
+  /* ---------- faq ---------- */
+  .faq-list{margin-top:26px;border-top:1px solid var(--line)}
+  details{border-bottom:1px solid var(--line)}
+  summary{cursor:pointer;list-style:none;padding:18px 0;font-weight:800;font-size:1.02rem;display:flex;align-items:center;justify-content:space-between;gap:14px}
+  summary::-webkit-details-marker{display:none}
+  summary .plus{flex:none;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--accent-tint)}
+  summary .plus svg{width:11px;height:11px;display:block;transition:transform .18s ease}
+  details[open] summary .plus svg{transform:rotate(45deg)}
+  details p{padding:0 0 20px;color:var(--ink-soft);max-width:62ch;font-size:.98rem}
+
+  /* ---------- footer ---------- */
+  .site-foot{background:var(--ink);color:#c7d3ce;padding:40px 0 34px}
+  .foot-top{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:flex-start}
+  .site-foot .brand{color:#fff}
+  .foot-links{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:.95rem}
+  .foot-links a{text-decoration:none;color:#c7d3ce}
+  .foot-links a:hover{color:#fff;text-decoration:underline}
+  .foot-bottom{margin-top:26px;padding-top:18px;border-top:1px solid #24302b;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;font-size:.84rem;color:#8b9c96}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:619px){
+    .hero-actions{flex-direction:column;align-items:stretch}
+    .hero-actions .btn{width:100%}
+    .proof .btn,.plan .btn{width:100%}
+  }
+  @media (min-width:620px){
+    .quotes{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .proof-grid{grid-template-columns:1.15fr .85fr}
+    .plans-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .pay-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media (min-width:900px){
+    body{font-size:18px}
+    .hero{padding:76px 0 72px}
+    section{padding:80px 0}
+    .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+    .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+    .hero-note{max-width:52ch}
+    .hero-art{display:block;max-width:340px;margin-inline-start:auto}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="دفتر المبيعات">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 18V7h6a3.5 3.5 0 0 1 0 7H8.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </span>
+      دفتر المبيعات
+    </a>
+    <a class="head-cta" href="https://ra3d-567.github.io/daftar-mabeaat/app/">افتح الأداة</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>ارفع شيت مبيعاتك، واعرف كسبت كام فعلًا.</h1>
+        <p class="lead">
+          دفتر المبيعات بيقرا ملف الإكسل أو الـ CSV اللي عندك، ويطلعلك المبيعات والربح والهامش وأحسن يوم وأكتر منتج بيتباع —
+          بالعربي، وفي ثواني. <span class="audience">لمحلات، كافيهات، وسناتر.</span>
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://ra3d-567.github.io/daftar-mabeaat/app/">افتح الدفتر وجرّبه</a>
+          <a class="btn btn-ghost" href="#how">شوف إزاي بيشتغل</a>
+        </div>
+        <p class="hero-note">
+          <span><i class="dot"></i> مجاني لحد 100 صف في الملف</span>
+          <span><i class="dot"></i> ملفك بيتقرا على جهازك</span>
+          <span><i class="dot"></i> مش محتاج تنزّل حاجة</span>
+        </p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-card art-sheet">
+          <div class="art-head">شيت المبيعات</div>
+          <div class="art-lines"><span class="art-line"></span><span class="art-line"></span><span class="art-line"></span><span class="art-line"></span></div>
+        </div>
+        <div class="art-arrow"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v14m0 0-5-5m5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="art-card art-out">
+          <div class="art-head">التقرير</div>
+          <ul>
+            <li><i></i> إجمالي المبيعات</li>
+            <li><i></i> الربح والهامش</li>
+            <li><i></i> أكتر منتج بيتباع</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROBLEM ============ -->
+  <section class="problem">
+    <div class="wrap">
+      <h2 class="sec-title">الدفتر اللي في الدرج مش بيرد على الأسئلة دي</h2>
+      <div class="quotes">
+        <figure class="quote">
+          <q>بعت كام الأسبوع ده؟</q>
+          <p>لازم أقعد أحسب بالآلة. وبعد ما أحسب، مش متأكد إن الحساب طلع صح.</p>
+        </figure>
+        <figure class="quote">
+          <q>إيه اللي بيتباع أكتر؟</q>
+          <p>بعرف من إحساسي ومن كلام الناس، مش من رقم مكتوب.</p>
+        </figure>
+        <figure class="quote">
+          <q>أنا كسبت ولا لسه بلف في مكاني؟</q>
+          <p>الدرج مليان فلوس، بس مش عارف منها كام ربح وكام رأس مال.</p>
+        </figure>
+      </div>
+      <p class="closing">
+        شيت الإكسل بينفع، بس بيسيب الشغل كله عليك: الأعمدة مش مظبوطة، والسعر مكتوب مرة رقم ومرة «220 جنيه»،
+        وفيه صفوف فاضية وأوردرات متكررة. دفتر المبيعات بيعمل الشغل ده بدالك، وبعدين بيقولك الأرقام بلغة تفهمها.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ HOW ============ -->
+  <section id="how">
+    <div class="wrap">
+      <h2 class="sec-title">3 خطوات، ومفيش حاجة تتعمل بإيدك</h2>
+      <p class="sec-sub">من الملف اللي على الموبايل للأرقام اللي بتاخد بيها قرار، من غير ما تظبط أعمدة ولا تحوّل صيغ.</p>
+      <div class="steps">
+        <article class="step">
+          <span class="step-no">1</span>
+          <h3>ارفع الشيت</h3>
+          <p>إكسل أو CSV، زي ما هو من المحل أو من الكاشير. اختار الملف أو اسحبه على الصفحة.</p>
+        </article>
+        <article class="step">
+          <span class="step-no">2</span>
+          <h3>بنقرا وننضّف</h3>
+          <p>بنعرف الأعمدة لوحدنا، بنشيل الصفوف الفاضية، وبنفهم التواريخ والأسعار المكتوبة بالكلام.</p>
+        </article>
+        <article class="step">
+          <span class="step-no">3</span>
+          <h3>أرقامك وقرارك</h3>
+          <p>المبيعات والربح والهامش وأحسن يوم وأكتر منتجات، ومعاهم اللي تعمله فيهم.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROOF ============ -->
+  <section class="proof">
+    <div class="wrap">
+      <span class="eyebrow">مثال على اللي بيطلعلك</span>
+      <h2 class="sec-title">التقرير بيبدأ بالأرقام الكبيرة</h2>
+      <p class="sec-sub">
+        دي مخرجات تشغيل على ملف تجريبي فيه 80 صف و53 أوردر. الغرض منها إنك تشوف شكل التقرير — مش نتايج محل، ودي مش وعود بأرقام.
+      </p>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">إجمالي المبيعات</div>
+          <div class="stat-value"><span class="num">69,530</span><span class="unit">ج.م</span></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">الربح الإجمالي</div>
+          <div class="stat-value"><span class="num">26,150</span><span class="unit">ج.م</span></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">هامش الربح</div>
+          <div class="stat-value"><span class="num">38</span><span class="unit">%</span></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">عدد الأوردرات</div>
+          <div class="stat-value"><span class="num">53</span><span class="unit">أوردر</span></div>
+        </div>
+      </div>
+
+      <p class="proof-foot" style="margin-top:14px">80 صف دخلوا الحساب، واستبعدنا صف فيه خطأ وصف فاضي.</p>
+
+      <div class="proof-grid">
+        <div class="panel">
+          <h3>أكتر 5 منتجات مبيعًا</h3>
+          <div class="top-list">
+            <div class="top-row"><span class="rank">1</span><span class="pname">بنطلون جينز</span></div>
+            <div class="top-row"><span class="rank">2</span><span class="pname">كاب</span></div>
+            <div class="top-row"><span class="rank">3</span><span class="pname">شراب 3 قطع</span></div>
+            <div class="top-row"><span class="rank">4</span><span class="pname">تيشيرت قطن</span></div>
+            <div class="top-row"><span class="rank">5</span><span class="pname">شنطة ظهر</span></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>الأداة بتقولك إيه الناقص في ملفك</h3>
+          <div class="return" style="margin-top:16px">
+            <p>في ملف العينة، لاحظت إن مفيش عمود لاسم العميل، وقالت على طول: ضيفه علشان تعرف مين بيرجع يشتري.</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="proof-foot">
+        نفس الشكل ده بيطلعلك من ملفك إنت، بأرقامك إنت. مفيش أرقام ثابتة ومفيش تقديرات — كله محسوب من الصفوف اللي في الشيت.
+      </p>
+      <a class="btn btn-primary" href="https://ra3d-567.github.io/daftar-mabeaat/app/">جرّبه على ملفك</a>
+    </div>
+  </section>
+
+  <!-- ============ PLANS ============ -->
+  <section id="plans">
+    <div class="wrap">
+      <h2 class="sec-title">خطتين، واحدة مجانية</h2>
+      <p class="sec-sub">ابدأ بالمجانية على ملف واحد وشوف الشغل بنفسك، ولما تحتاج أكتر من كده فيه الخطة الاحترافية.</p>
+
+      <div class="plans-grid">
+        <article class="plan">
+          <div class="plan-head">
+            <h3>المجانية</h3>
+            <span class="tag">تبدأ بيها دلوقتي</span>
+          </div>
+          <p class="plan-sub">حدها واضح من الأول، ومفيش حد بيقفلك بعدها من غير ما تعرف.</p>
+          <ul>
+            <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2 4.7 8.4 9.5 3.6" stroke="#0a5c4c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span> لحد 100 صف في الملف</li>
+            <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2 4.7 8.4 9.5 3.6" stroke="#0a5c4c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span> ملف واحد</li>
+            <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2 4.7 8.4 9.5 3.6" stroke="#0a5c4c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span> النتايج بتفضل على جهازك</li>
+          </ul>
+          <a class="btn btn-ghost" href="https://ra3d-567.github.io/daftar-mabeaat/app/">ابدأ مجانًا</a>
+          <p class="plan-note">مش محتاج كارت.</p>
+        </article>
+
+        <article class="plan plan--pro">
+          <div class="plan-head">
+            <h3>الخطة الاحترافية</h3>
+            <span class="tag">للمحل الشغّال</span>
+          </div>
+          <p class="plan-sub">لما الشيت يكبر والتقارير تبقى حاجة بترجع لها كل شهر.</p>
+          <ul>
+            <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2 4.7 8.4 9.5 3.6" stroke="#0a5c4c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span> صفوف من غير حد أقصى</li>
+            <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2 4.7 8.4 9.5 3.6" stroke="#0a5c4c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span> تحفظ التقارير وترجع تفتحها تاني</li>
+            <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2 4.7 8.4 9.5 3.6" stroke="#0a5c4c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span> تستخدمها على أكتر من جهاز</li>
+          </ul>
+
+          <!-- السعر: مكانه جاهز تحت. بدّل محتوى .price-value بالسعر (مثال: 200 ج.م / شهر) وبس. -->
+          <div class="price-slot">
+            <span class="price-label">السعر</span>
+            <span class="price-value" aria-label="السعر لسه مش محدد">— — —</span>
+          </div>
+
+          <a class="btn btn-primary" href="https://wa.me/201043908013">تواصل معنا</a>
+          <p class="plan-note">بنسألك على حجم شغلك الأول، وبعدها نقولك السعر.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAYMENT ============ -->
+  <section class="pay">
+    <div class="wrap">
+      <h2 class="sec-title">الدفع بإنستاباي، وبس</h2>
+      <p class="sec-sub">مفيش كارت، ومفيش بوابة دفع، ومفيش أي خصم تلقائي من حسابك.</p>
+      <div class="pay-grid">
+        <div class="pay-step">
+          <span class="n">الخطوة 1</span>
+          <h3>تحوّل على إنستاباي</h3>
+          <p>تحويل داخل مصر على رقم إنستاباي، بأي مبلغ يتفق عليه.</p>
+        </div>
+        <div class="pay-step">
+          <span class="n">الخطوة 2</span>
+          <h3>تبعت صورة التحويل</h3>
+          <p>صوّر شاشة التحويل وابعتها على واتساب.</p>
+        </div>
+        <div class="pay-step">
+          <span class="n">الخطوة 3</span>
+          <h3>الحساب بيتفعّل</h3>
+          <p>بنفعّل الحساب بعد التحويل على طول، وتستخدم من غير حد.</p>
+        </div>
+      </div>
+      <p class="fine">
+        <span><i class="dot"></i> تحويل بنكي داخل مصر بس</span>
+        <span><i class="dot"></i> مفيش بيانات كارت بتتطلب منك</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section id="faq">
+    <div class="wrap">
+      <h2 class="sec-title">أسئلة بتتكرر</h2>
+      <div class="faq-list">
+        <details open>
+          <summary>بياناتي بتترفع على أي سيرفر؟ <span class="plus" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M6 1.4v9.2M1.4 6h9.2" stroke="#0a5c4c" stroke-width="1.7" stroke-linecap="round"/></svg></span></summary>
+          <p>لأ. الملف بيتقرا ويتحسب على جهازك جوه المتصفح. الأرقام مش بتطلع من عندك، ومفيش حد بيشوف شيتك.</p>
+        </details>
+        <details>
+          <summary>بتشتغل على الموبايل؟ <span class="plus" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M6 1.4v9.2M1.4 6h9.2" stroke="#0a5c4c" stroke-width="1.7" stroke-linecap="round"/></svg></span></summary>
+          <p>أيوه، من متصفح الموبايل على طول. مش محتاج تنزّل تطبيق من أي مكان.</p>
+        </details>
+        <details>
+          <summary>إيه أنواع الملفات اللي بتقبلها؟ <span class="plus" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M6 1.4v9.2M1.4 6h9.2" stroke="#0a5c4c" stroke-width="1.7" stroke-linecap="round"/></svg></span></summary>
+          <p>ملفات إكسل (xlsx) وملفات CSV. لو الشيت بتاعك قديم أو أعمدة بأسماء غريبة، الأداة بتتعرف عليها لوحدها.</p>
+        </details>
+        <details>
+          <summary>أقدر أجرّب قبل ما أدفع؟ <span class="plus" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M6 1.4v9.2M1.4 6h9.2" stroke="#0a5c4c" stroke-width="1.7" stroke-linecap="round"/></svg></span></summary>
+          <p>أيوه. الخطة المجانية مفتوحة لحد 100 صف في الملف، وجربها على ملف حقيقي من شغلك.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 18V7h6a3.5 3.5 0 0 1 0 7H8.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </span>
+        دفتر المبيعات
+      </a>
+      <nav class="foot-links" aria-label="روابط">
+        <a href="https://ra3d-567.github.io/daftar-mabeaat/app/">افتح الأداة</a>
+        <a href="#plans">الخطط</a>
+        <a href="#faq">أسئلة</a>
+        <a href="https://wa.me/201043908013">واتساب</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>دفتر المبيعات — أداة لمحلات وكافيهات وسناتر في مصر.</span>
+      <span>اتعمل في مصر · 2026</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
